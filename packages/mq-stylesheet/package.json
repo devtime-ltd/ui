@@ -1,0 +1,76 @@
+{
+  "name": "@devtime-ltd/mq-stylesheet",
+  "version": "0.1.0",
+  "description": "A media-query StyleSheet for React Native, React Native for Web and Expo: real CSS media queries on the web, the same styles on phones.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/cjs/index.js",
+  "module": "./dist/esm/index.js",
+  "types": "./dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "react-native": "./dist/cjs/index.js",
+      "import": "./dist/esm/index.js",
+      "default": "./dist/cjs/index.js"
+    },
+    "./generate": {
+      "types": "./dist/types/generate.d.ts",
+      "react-native": "./dist/cjs/generate.js",
+      "import": "./dist/esm/generate.js",
+      "default": "./dist/cjs/generate.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "prepack": "npm run build && cp ../../README.md README.md"
+  },
+  "keywords": [
+    "react-native",
+    "react-native-web",
+    "expo",
+    "stylesheet",
+    "media-queries",
+    "responsive",
+    "dark-mode"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/devtime-ltd/mq-stylesheet.git",
+    "directory": "packages/mq-stylesheet"
+  },
+  "homepage": "https://github.com/devtime-ltd/mq-stylesheet#readme",
+  "bugs": "https://github.com/devtime-ltd/mq-stylesheet/issues",
+  "peerDependencies": {
+    "react": ">=18",
+    "react-native": "*"
+  },
+  "peerDependenciesMeta": {
+    "react-native": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@testing-library/react": "^16.3.3",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "esbuild": "^0.28.2",
+    "jsdom": "^31.0.1",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-native": "^0.88.1",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2",
+    "react-native-web": "~0.21.4",
+    "@types/node": "^24.0.0"
+  }
+}
