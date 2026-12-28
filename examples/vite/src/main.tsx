@@ -1,7 +1,7 @@
 import { AppRegistry } from "react-native";
 
 import { App } from "./App";
-import "./generated/mq.css";
+import "./generated/ui.css";
 
 AppRegistry.registerComponent("App", () => App);
 AppRegistry.runApplication("App", {

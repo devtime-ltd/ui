@@ -1,25 +1,25 @@
 import type { MQColorScheme } from "./condition";
 
-export type MQThemes = Readonly<Record<string, Readonly<Record<string, string | number>>>>;
+export type UIThemes = Readonly<Record<string, Readonly<Record<string, string | number>>>>;
 
-export type MQThemeName<T extends MQThemes> = Extract<keyof T, string>;
+export type UIThemeName<T extends UIThemes> = Extract<keyof T, string>;
 
-type TokenOf<T extends MQThemes> = { [N in keyof T]: Extract<keyof T[N], string> }[keyof T];
+type TokenOf<T extends UIThemes> = { [N in keyof T]: Extract<keyof T[N], string> }[keyof T];
 
 /** Every theme defines every token that any of them does. */
-export type MQCompleteThemes<T extends MQThemes> = {
+export type UICompleteThemes<T extends UIThemes> = {
   readonly [N in keyof T]: { readonly [K in TokenOf<T>]: string | number };
 };
 
-export type MQThemeTokens<T extends MQThemes> = { readonly [K in TokenOf<T>]: T[keyof T][K] };
+export type UIThemeTokens<T extends UIThemes> = { readonly [K in TokenOf<T>]: T[keyof T][K] };
 
 /** Which theme stands for the device's light setting and which for its dark one. */
-export type MQDeviceTheme<Name extends string = string> = { readonly light: Name; readonly dark: Name };
+export type UIDeviceTheme<Name extends string = string> = { readonly light: Name; readonly dark: Name };
 
 export type ThemeSetup = {
   readonly names: readonly string[];
   readonly initial: string;
-  readonly device: MQDeviceTheme | null;
+  readonly device: UIDeviceTheme | null;
 };
 
 export const DEVICE = "device";
@@ -34,9 +34,9 @@ export function themeFor(setup: ThemeSetup, choice: string, scheme: MQColorSchem
 
 export function setUpThemes(
   sheet: string,
-  themes: MQThemes,
+  themes: UIThemes,
   initial: string | undefined,
-  device: MQDeviceTheme | undefined,
+  device: UIDeviceTheme | undefined,
 ): ThemeSetup | null {
   const names = Object.keys(themes);
 

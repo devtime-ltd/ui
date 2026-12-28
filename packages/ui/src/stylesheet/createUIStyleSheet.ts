@@ -6,51 +6,51 @@ import { mediaQueryFor } from "./condition";
 import type { Variable } from "./css";
 import { cssFor, cssValue, hash } from "./css";
 import { createEnvironment, isWeb } from "./environment";
-import type { MQProperty } from "./properties";
-import { MQ_PROPERTIES } from "./properties";
-import type { MQCompleteThemes, MQDeviceTheme, MQThemeName, MQThemes, MQThemeTokens } from "./themes";
+import type { UIProperty } from "./properties";
+import { UI_PROPERTIES } from "./properties";
+import type { UICompleteThemes, UIDeviceTheme, UIThemeName, UIThemes, UIThemeTokens } from "./themes";
 import { choicesOf, DEVICE, setUpThemes, themeFor } from "./themes";
 
-export type MQConditional<T> = {
+export type UIConditional<T> = {
   readonly default: T;
   readonly [query: MQMediaQuery]: T;
 };
 
-export type MQStyle<S> = {
-  [P in keyof S]: P extends MQProperty ? S[P] | MQConditional<NonNullable<S[P]>> : S[P];
+export type UIStyle<S> = {
+  [P in keyof S]: P extends UIProperty ? S[P] | UIConditional<NonNullable<S[P]>> : S[P];
 };
 
-export type MQStyleProp<S> = StyleProp<MQStyle<S>>;
+export type UIStyleProp<S> = StyleProp<UIStyle<S>>;
 
-export type MQPressableStyleProp =
-  | MQStyleProp<ViewStyle>
-  | ((state: PressableStateCallbackType) => MQStyleProp<ViewStyle>);
+export type UIPressableStyleProp =
+  | UIStyleProp<ViewStyle>
+  | ((state: PressableStateCallbackType) => UIStyleProp<ViewStyle>);
 
-export type MQNamedStyles = Record<string, MQStyle<ViewStyle> | MQStyle<TextStyle> | MQStyle<ImageStyle>>;
+export type UINamedStyles = Record<string, UIStyle<ViewStyle> | UIStyle<TextStyle> | UIStyle<ImageStyle>>;
 
-export type MQStyleSheetOptions<Themes extends MQThemes = MQThemes> = {
+export type UIStyleSheetOptions<Themes extends UIThemes = UIThemes> = {
   readonly name?: string;
   readonly prefix?: string;
   readonly generated?: readonly string[];
-  readonly themes?: Themes & MQCompleteThemes<Themes>;
-  readonly defaultTheme?: NoInfer<MQThemeName<Themes>> | typeof DEVICE;
-  readonly deviceTheme?: MQDeviceTheme<NoInfer<MQThemeName<Themes>>>;
+  readonly themes?: Themes & UICompleteThemes<Themes>;
+  readonly defaultTheme?: NoInfer<UIThemeName<Themes>> | typeof DEVICE;
+  readonly deviceTheme?: UIDeviceTheme<NoInfer<UIThemeName<Themes>>>;
 };
 
-export type MQStyleSheet<Themes extends MQThemes = MQThemes> = {
-  readonly create: <T extends MQNamedStyles>(styles: T & MQNamedStyles) => T;
-  readonly media: (condition: MQCondition<MQThemeName<Themes>>) => MQMediaQuery;
+export type UIStyleSheet<Themes extends UIThemes = UIThemes> = {
+  readonly create: <T extends UINamedStyles>(styles: T & UINamedStyles) => T;
+  readonly media: (condition: MQCondition<UIThemeName<Themes>>) => MQMediaQuery;
   readonly useStyle: {
-    (style: MQStyleProp<ViewStyle>): StyleProp<ViewStyle>;
-    (style: MQStyleProp<TextStyle>): StyleProp<TextStyle>;
-    (style: MQStyleProp<ImageStyle>): StyleProp<ImageStyle>;
-    (style: MQPressableStyleProp): StyleProp<ViewStyle> | ((state: PressableStateCallbackType) => StyleProp<ViewStyle>);
+    (style: UIStyleProp<ViewStyle>): StyleProp<ViewStyle>;
+    (style: UIStyleProp<TextStyle>): StyleProp<TextStyle>;
+    (style: UIStyleProp<ImageStyle>): StyleProp<ImageStyle>;
+    (style: UIPressableStyleProp): StyleProp<ViewStyle> | ((state: PressableStateCallbackType) => StyleProp<ViewStyle>);
   };
-  readonly useValue: <T>(value: MQConditional<T>) => T;
-  readonly useMedia: (condition: MQCondition<MQThemeName<Themes>> | MQMediaQuery) => boolean;
-  readonly tokens: { readonly [K in keyof MQThemeTokens<Themes>]: MQConditional<MQThemeTokens<Themes>[K]> };
-  readonly useTheme: () => MQThemeName<Themes>;
-  readonly setTheme: (choice: MQThemeName<Themes> | typeof DEVICE) => void;
+  readonly useValue: <T>(value: UIConditional<T>) => T;
+  readonly useMedia: (condition: MQCondition<UIThemeName<Themes>> | MQMediaQuery) => boolean;
+  readonly tokens: { readonly [K in keyof UIThemeTokens<Themes>]: UIConditional<UIThemeTokens<Themes>[K]> };
+  readonly useTheme: () => UIThemeName<Themes>;
+  readonly setTheme: (choice: UIThemeName<Themes> | typeof DEVICE) => void;
   readonly themeAttribute: string;
   readonly css: () => string;
   readonly variableNames: () => string[];
@@ -62,7 +62,7 @@ export type MQStyleSheet<Themes extends MQThemes = MQThemes> = {
 type PlainObject = Readonly<Record<string, unknown>>;
 type Holds = (query: string) => boolean;
 
-const ALLOWED = new Set<string>(MQ_PROPERTIES);
+const ALLOWED = new Set<string>(UI_PROPERTIES);
 
 function isPlainObject(value: unknown): value is PlainObject {
   return (
@@ -110,12 +110,12 @@ function resolve(style: unknown, holds: Holds): unknown {
   );
 }
 
-export function createMQStyleSheet<const Themes extends MQThemes = {}>(
+export function createUIStyleSheet<const Themes extends UIThemes = {}>(
   styleSheet: typeof StyleSheet,
-  options: MQStyleSheetOptions<Themes> = {},
-): MQStyleSheet<Themes> {
-  const { name = "MQStyleSheet", prefix = "mq" } = options;
-  const themeValues: MQThemes = options.themes ?? {};
+  options: UIStyleSheetOptions<Themes> = {},
+): UIStyleSheet<Themes> {
+  const { name = "UIStyleSheet", prefix = "ui" } = options;
+  const themeValues: UIThemes = options.themes ?? {};
   const themes = setUpThemes(name, themeValues, options.defaultTheme, options.deviceTheme);
   const generated = options.generated === undefined ? null : new Set(options.generated);
   const themeAttribute = `data-${prefix}-theme`;
@@ -166,7 +166,7 @@ export function createMQStyleSheet<const Themes extends MQThemes = {}>(
 
     if (!ALLOWED.has(property)) {
       throw new Error(
-        `${where} cannot take a conditional value. Only the properties in MQ_PROPERTIES can.`,
+        `${where} cannot take a conditional value. Only the properties in UI_PROPERTIES can.`,
       );
     }
 
@@ -225,7 +225,7 @@ export function createMQStyleSheet<const Themes extends MQThemes = {}>(
     return `var(${variableName})`;
   }
 
-  function create<T extends MQNamedStyles>(styles: T): T {
+  function create<T extends UINamedStyles>(styles: T): T {
     const prepared = Object.entries(styles).map(([key, style]) => {
       const properties = Object.entries(style).map(([property, value]: [string, unknown]) => {
         const where = `${name}.create: ${key}.${property}`;
@@ -287,7 +287,7 @@ export function createMQStyleSheet<const Themes extends MQThemes = {}>(
     return typeof style === "function" ? (state: unknown) => refuseUncreated(style(state)) : refuseUncreated(style);
   }
 
-  function useValue<T>(value: MQConditional<T>): T {
+  function useValue<T>(value: UIConditional<T>): T {
     const queries = queriesOf(value);
     const truths = useTruths(queries);
 
@@ -326,7 +326,7 @@ export function createMQStyleSheet<const Themes extends MQThemes = {}>(
     environment.setTheme(choice);
   }
 
-  function conditionalTokens(): Record<string, MQConditional<string | number>> {
+  function conditionalTokens(): Record<string, UIConditional<string | number>> {
     if (themes === null) {
       return {};
     }
@@ -352,11 +352,11 @@ export function createMQStyleSheet<const Themes extends MQThemes = {}>(
   return {
     create,
     media,
-    useStyle: (isWeb ? useStyleOnWeb : useStyleOnPhones) as MQStyleSheet["useStyle"],
+    useStyle: (isWeb ? useStyleOnWeb : useStyleOnPhones) as UIStyleSheet["useStyle"],
     useValue,
     useMedia,
-    tokens: conditionalTokens() as MQStyleSheet<Themes>["tokens"],
-    useTheme: useTheme as MQStyleSheet<Themes>["useTheme"],
+    tokens: conditionalTokens() as UIStyleSheet<Themes>["tokens"],
+    useTheme: useTheme as UIStyleSheet<Themes>["useTheme"],
     setTheme,
     themeAttribute,
     css: () => cssFor(variables, { attribute: themeAttribute, themes }),

@@ -1,9 +1,9 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
-import type { MQStyleSheet } from "./createMQStyleSheet";
+import type { UIStyleSheet } from "./createUIStyleSheet";
 
-export type GeneratedSheet = Pick<MQStyleSheet, "css" | "variableNames">;
+export type GeneratedSheet = Pick<UIStyleSheet, "css" | "variableNames">;
 
 export type FindStyleSheetModulesOptions = {
   readonly roots: readonly string[];

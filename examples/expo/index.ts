@@ -1,6 +1,6 @@
 import { registerRootComponent } from "expo";
 
 import { App } from "./src/App";
-import "./src/mqCss";
+import "./src/uiCss";
 
 registerRootComponent(App);

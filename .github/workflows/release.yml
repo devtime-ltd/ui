@@ -20,9 +20,9 @@ jobs:
           registry-url: https://registry.npmjs.org
           package-manager-cache: false
       - name: Check the tag matches the package version
-        run: test "v$(node -p "require('./packages/mq-stylesheet/package.json').version")" = "$GITHUB_REF_NAME"
+        run: test "v$(node -p "require('./packages/ui/package.json').version")" = "$GITHUB_REF_NAME"
       - run: npm ci
       - run: npm run build
       - run: npm run typecheck
       - run: npm test
-      - run: npm publish --access public --workspace @devtime-ltd/mq-stylesheet
+      - run: npm publish --access public --workspace @devtime-ltd/ui

@@ -1,14 +1,14 @@
 {
-  "name": "mq-stylesheet-workspace",
+  "name": "devtime-ui-workspace",
   "private": true,
   "workspaces": [
     "packages/*",
     "examples/*"
   ],
   "scripts": {
-    "build": "npm run build -w @devtime-ltd/mq-stylesheet",
+    "build": "npm run build -w @devtime-ltd/ui",
     "typecheck": "npm run typecheck --workspaces --if-present",
-    "test": "npm run test -w @devtime-ltd/mq-stylesheet && npm run test -w example-expo",
+    "test": "npm run test -w @devtime-ltd/ui && npm run test -w example-expo",
     "test:e2e": "npm run test:e2e -w example-vite && npm run test:e2e -w example-expo"
   }
 }

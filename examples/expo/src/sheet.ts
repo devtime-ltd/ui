@@ -1,9 +1,9 @@
-import { createMQHelpers, createMQStyleSheet } from "@devtime-ltd/mq-stylesheet";
+import { createMQHelpers, createUIStyleSheet } from "@devtime-ltd/ui/stylesheet";
 import { StyleSheet } from "react-native";
 
-import { generated } from "./generated/mqGenerated";
+import { generated } from "./generated/uiGenerated";
 
-export const AppStyleSheet = createMQStyleSheet(StyleSheet, {
+export const AppStyleSheet = createUIStyleSheet(StyleSheet, {
   name: "AppStyleSheet",
   themes: {
     day: { page: "#ffffff", ink: "#1c2430", action: "#0b5fff" },

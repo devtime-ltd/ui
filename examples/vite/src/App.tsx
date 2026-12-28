@@ -1,11 +1,11 @@
-import type { MQPressableStyleProp, MQStyleProp } from "@devtime-ltd/mq-stylesheet";
+import type { UIPressableStyleProp, UIStyleProp } from "@devtime-ltd/ui/stylesheet";
 import type { PressableProps, ViewProps, ViewStyle } from "react-native";
 import { Pressable, Text, TextInput, View } from "react-native";
 
 import { AppStyleSheet, MQ, tokens } from "./sheet";
 
-type BoxProps = Omit<ViewProps, "style"> & { style?: MQStyleProp<ViewStyle> };
-type ButtonProps = Omit<PressableProps, "style"> & { style?: MQPressableStyleProp };
+type BoxProps = Omit<ViewProps, "style"> & { style?: UIStyleProp<ViewStyle> };
+type ButtonProps = Omit<PressableProps, "style"> & { style?: UIPressableStyleProp };
 
 function Box({ style, ...props }: BoxProps) {
   return <View {...props} style={AppStyleSheet.useStyle(style)} />;

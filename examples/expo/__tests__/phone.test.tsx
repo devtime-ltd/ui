@@ -1,5 +1,5 @@
-import type { MQStyleProp } from "@devtime-ltd/mq-stylesheet";
-import { createMQHelpers, createMQStyleSheet } from "@devtime-ltd/mq-stylesheet";
+import type { UIStyleProp } from "@devtime-ltd/ui/stylesheet";
+import { createMQHelpers, createUIStyleSheet } from "@devtime-ltd/ui/stylesheet";
 import { act, render, screen } from "@testing-library/react-native";
 import type { ViewStyle } from "react-native";
 import { AccessibilityInfo, Appearance, Dimensions, StyleSheet, View } from "react-native";
@@ -35,7 +35,7 @@ function watchDeviceScheme() {
 }
 
 function fresh() {
-  const sheet = createMQStyleSheet(StyleSheet, { name: "TestSheet" });
+  const sheet = createUIStyleSheet(StyleSheet, { name: "TestSheet" });
 
   return { sheet, MQ: createMQHelpers(sheet), dark: sheet.media({ colorScheme: "dark" }) };
 }
@@ -53,7 +53,7 @@ it("resolves conditional values, the last condition that holds winning", async (
     box: { paddingTop: { default: 8, [MQ.minWidth(700)]: 16, [MQ.maxHeight(500)]: 4 } },
   });
 
-  function Box({ style }: { style: MQStyleProp<ViewStyle> }) {
+  function Box({ style }: { style: UIStyleProp<ViewStyle> }) {
     return <View style={sheet.useStyle(style)} testID="box" />;
   }
 
@@ -153,7 +153,7 @@ it("hands on a style with nothing to resolve as the same object, and keeps it in
 
 it("follows the device through deviceTheme, and lets the app override it", async () => {
   const deviceScheme = watchDeviceScheme();
-  const sheet = createMQStyleSheet(StyleSheet, {
+  const sheet = createUIStyleSheet(StyleSheet, {
     themes: { day: { ink: "black" }, night: { ink: "white" }, midnight: { ink: "blue" } },
     defaultTheme: "device",
     deviceTheme: { light: "day", dark: "night" },
@@ -177,7 +177,7 @@ it("follows the device through deviceTheme, and lets the app override it", async
 
 it("ignores the device's setting without a deviceTheme", async () => {
   const deviceScheme = watchDeviceScheme();
-  const sheet = createMQStyleSheet(StyleSheet, {
+  const sheet = createUIStyleSheet(StyleSheet, {
     themes: { day: { ink: "black" }, night: { ink: "white" } },
     defaultTheme: "day",
   });

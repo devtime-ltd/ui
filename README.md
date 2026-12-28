@@ -1,23 +1,27 @@
-# mq-stylesheet
+# Devtime UI
+
+UI pieces for React Native, React Native for Web and Expo. A stylesheet for now, components to follow.
+
+```sh
+npm install @devtime-ltd/ui
+```
+
+## Stylesheet
 
 A React Native `StyleSheet` whose values can change with the screen's width and height, orientation, light or dark setting and reduced motion, or with a theme.
 
 On the web each changing value is a CSS variable, so a server-rendered page is right before any JavaScript runs. On phones the same styles are resolved in JavaScript.
 
-```sh
-npm install @devtime-ltd/mq-stylesheet
-```
-
-## Use
+### Use
 
 ```ts
 // styles.ts
-import { createMQHelpers, createMQStyleSheet } from "@devtime-ltd/mq-stylesheet";
+import { createMQHelpers, createUIStyleSheet } from "@devtime-ltd/ui/stylesheet";
 import { StyleSheet } from "react-native";
 
-import { generated } from "./generated/mqGenerated";
+import { generated } from "./generated/uiGenerated";
 
-export const AppStyleSheet = createMQStyleSheet(StyleSheet, { generated });
+export const AppStyleSheet = createUIStyleSheet(StyleSheet, { generated });
 export const MQ = createMQHelpers(AppStyleSheet);
 ```
 
@@ -35,21 +39,21 @@ const styles = AppStyleSheet.create({
 Call `create` at module level. Your own components pass their styles through `useStyle`, which resolves them on phones and returns them unchanged on the web:
 
 ```tsx
-function Box({ style, ...props }: Omit<ViewProps, "style"> & { style?: MQStyleProp<ViewStyle> }) {
+function Box({ style, ...props }: Omit<ViewProps, "style"> & { style?: UIStyleProp<ViewStyle> }) {
   return <View {...props} style={AppStyleSheet.useStyle(style)} />;
 }
 ```
 
 For values that are not styles there are three hooks: `useValue(conditional)`, `useMedia(condition)` and `useTheme()`.
 
-## Themes
+### Themes
 
 A theme is a named set of tokens. A token is any string or number a style takes, such as a colour or a size, and every theme has the same tokens.
 
 ```ts
-import { createMQStyleSheet } from "@devtime-ltd/mq-stylesheet";
+import { createUIStyleSheet } from "@devtime-ltd/ui/stylesheet";
 
-export const AppStyleSheet = createMQStyleSheet(StyleSheet, {
+export const AppStyleSheet = createUIStyleSheet(StyleSheet, {
   generated,
   themes: {
     day: { page: "#fff", ink: "#111" },
@@ -77,19 +81,19 @@ return <Icon color={page} />;
 
 `deviceTheme` is optional. Without it the app stays on `defaultTheme` until `setTheme` is called.
 
-## The CSS file
+### The CSS file
 
 On the web the styles need a CSS file. A build script runs the modules that call `create`, then writes the CSS, which each page links, and a manifest, which is passed back as `generated`. With Vite:
 
 ```js
-import { findStyleSheetModules, generateStyleSheetFiles } from "@devtime-ltd/mq-stylesheet/generate";
+import { findStyleSheetModules, generateStyleSheetFiles } from "@devtime-ltd/ui/stylesheet/generate";
 
 await generateStyleSheetFiles({
   modules: findStyleSheetModules({ roots: ["src"], marker: "AppStyleSheet.create" }),
   load: (module) => server.ssrLoadModule(module),
   sheet: async () => (await server.ssrLoadModule("/src/styles.ts")).AppStyleSheet,
-  css: "src/generated/mq.css",
-  manifest: "src/generated/mqGenerated.ts",
+  css: "src/generated/ui.css",
+  manifest: "src/generated/uiGenerated.ts",
 });
 ```
 

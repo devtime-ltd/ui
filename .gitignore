@@ -6,4 +6,4 @@ dist-ssr/
 test-results/
 playwright-report/
 .DS_Store
-packages/mq-stylesheet/README.md
+packages/ui/README.md

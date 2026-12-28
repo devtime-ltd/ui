@@ -1,0 +1,30 @@
+:root {
+  --ui-1clwnfi: #1c2430;
+  --ui-1lm2jpa: column;
+  --ui-1vt6huv: #0b5fff;
+  --ui-ha1pg0: #ffffff;
+  --ui-jy0m5g: 16px;
+}
+:root:where([data-ui-theme="night"]) {
+  --ui-1clwnfi: #e8edf5;
+  --ui-1vt6huv: #7eb0ff;
+  --ui-ha1pg0: #11151c;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where([data-ui-theme="device"]) {
+    --ui-1clwnfi: #e8edf5;
+    --ui-1vt6huv: #7eb0ff;
+    --ui-ha1pg0: #11151c;
+  }
+}
+@media (min-width: 700px) {
+  :root {
+    --ui-1lm2jpa: row;
+    --ui-jy0m5g: 32px;
+  }
+}
+:root:where([data-ui-theme="midnight"]) {
+  --ui-1clwnfi: #99ccff;
+  --ui-1vt6huv: #7eb0ff;
+  --ui-ha1pg0: #000000;
+}

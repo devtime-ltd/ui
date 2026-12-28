@@ -3,17 +3,17 @@ import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { createMissingFiles, findStyleSheetModules, writeStyleSheetFiles } from "@devtime-ltd/mq-stylesheet/generate";
+import { createMissingFiles, findStyleSheetModules, writeStyleSheetFiles } from "@devtime-ltd/ui/stylesheet/generate";
 import { build } from "esbuild";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const check = process.argv.includes("--check");
 const modules = findStyleSheetModules({ roots: [join(root, "src")], marker: "AppStyleSheet.create" });
 const files = {
-  css: join(root, "src/generated/mq.css"),
-  manifest: join(root, "src/generated/mqGenerated.ts"),
+  css: join(root, "src/generated/ui.css"),
+  manifest: join(root, "src/generated/uiGenerated.ts"),
 };
-const work = mkdtempSync(join(tmpdir(), "mq-"));
+const work = mkdtempSync(join(tmpdir(), "ui-"));
 const outfile = join(work, "sheet.cjs");
 
 if (!check) {
@@ -46,7 +46,7 @@ try {
   });
 
   if (check && stale.length > 0) {
-    console.error(`Out of date: ${stale.join(", ")}. Run npm run mq-css and commit the result.`);
+    console.error(`Out of date: ${stale.join(", ")}. Run npm run ui-css and commit the result.`);
     process.exitCode = 1;
   }
 } finally {

@@ -13,14 +13,17 @@ execFileSync("npx", ["tsc", "-p", "tsconfig.build.json"], { cwd: root, stdio: "i
 
 const types = join(dist, "types");
 
-for (const file of readdirSync(types)) {
+for (const file of readdirSync(types, { recursive: true }).filter((name) => name.endsWith(".d.ts"))) {
   const path = join(types, file);
 
   writeFileSync(path, readFileSync(path, "utf8").replace(/(from ")(\.\/[^"]+)(")/g, "$1$2.js$3"));
 }
 
 await build({
-  entryPoints: readdirSync(src).map((file) => join(src, file)),
+  entryPoints: readdirSync(src, { recursive: true })
+    .filter((name) => name.endsWith(".ts"))
+    .map((file) => join(src, file)),
+  outbase: src,
   outdir: join(dist, "cjs"),
   format: "cjs",
   target: "es2020",
@@ -28,7 +31,8 @@ await build({
 writeFileSync(join(dist, "cjs/package.json"), `${JSON.stringify({ type: "commonjs" })}\n`);
 
 await build({
-  entryPoints: [join(src, "index.ts"), join(src, "generate.ts")],
+  entryPoints: [join(src, "stylesheet/index.ts"), join(src, "stylesheet/generate.ts")],
+  outbase: src,
   outdir: join(dist, "esm"),
   bundle: true,
   packages: "external",

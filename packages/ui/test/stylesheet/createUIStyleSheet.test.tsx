@@ -4,12 +4,12 @@ import type { ViewStyle } from "react-native";
 import { Pressable, StyleSheet, Text, View } from "react-native-web";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { MQPressableStyleProp, MQStyleSheetOptions } from "../src";
-import { MQ_PROPERTIES, createMQHelpers, createMQStyleSheet } from "../src";
+import type { UIPressableStyleProp, UIStyleSheetOptions } from "../../src/stylesheet";
+import { UI_PROPERTIES, createMQHelpers, createUIStyleSheet } from "../../src/stylesheet";
 import { installMatchMedia } from "./matchMedia";
 
-function fresh(options: MQStyleSheetOptions = {}) {
-  return createMQStyleSheet(StyleSheet, { name: "TestSheet", ...options });
+function fresh(options: UIStyleSheetOptions = {}) {
+  return createUIStyleSheet(StyleSheet, { name: "TestSheet", ...options });
 }
 
 const themes = { day: { ink: "black", gap: 8 }, night: { ink: "white", gap: 8 }, midnight: { ink: "blue", gap: 4 } };
@@ -17,7 +17,7 @@ const themes = { day: { ink: "black", gap: 8 }, night: { ink: "white", gap: 8 },
 function themed(options: { defaultTheme?: "day" | "night" | "midnight" | "device"; followDevice?: boolean } = {}) {
   const { defaultTheme = "day", followDevice = false } = options;
 
-  return createMQStyleSheet(StyleSheet, {
+  return createUIStyleSheet(StyleSheet, {
     name: "TestSheet",
     themes,
     defaultTheme,
@@ -33,7 +33,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
-  document.documentElement.removeAttribute("data-mq-theme");
+  document.documentElement.removeAttribute("data-ui-theme");
 });
 
 describe("media", () => {
@@ -201,7 +201,7 @@ describe("css", () => {
     sheet.create({ box: { color: { default: "black", [sheet.media({ colorScheme: "dark" })]: "white" } } });
 
     expect(sheet.css()).toContain("@media (prefers-color-scheme: dark) {\n  :root {");
-    expect(sheet.css()).not.toContain("data-mq-theme");
+    expect(sheet.css()).not.toContain("data-ui-theme");
   });
 
   it("writes one rule for each theme and nothing for the device without a deviceTheme", () => {
@@ -212,7 +212,7 @@ describe("css", () => {
     const [ink] = sheet.variableNames();
 
     expect(sheet.css()).toBe(
-      `:root {\n  ${ink}: black;\n}\n:root:where([data-mq-theme="night"]) {\n  ${ink}: white;\n}\n:root:where([data-mq-theme="midnight"]) {\n  ${ink}: blue;\n}\n`,
+      `:root {\n  ${ink}: black;\n}\n:root:where([data-ui-theme="night"]) {\n  ${ink}: white;\n}\n:root:where([data-ui-theme="midnight"]) {\n  ${ink}: blue;\n}\n`,
     );
   });
 
@@ -221,7 +221,7 @@ describe("css", () => {
 
     sheet.create({ box: { color: sheet.tokens.ink } });
 
-    expect(sheet.css()).toContain('@media (prefers-color-scheme: dark) {\n  :root:where([data-mq-theme="device"]) {');
+    expect(sheet.css()).toContain('@media (prefers-color-scheme: dark) {\n  :root:where([data-ui-theme="device"]) {');
     expect(sheet.css()).not.toContain(":not(");
   });
 
@@ -231,7 +231,7 @@ describe("css", () => {
     sheet.create({ box: { color: sheet.tokens.ink } });
 
     expect(sheet.css()).toContain(
-      '@media (prefers-color-scheme: dark) {\n  :root:where(:not([data-mq-theme="day"]):not([data-mq-theme="night"]):not([data-mq-theme="midnight"])) {',
+      '@media (prefers-color-scheme: dark) {\n  :root:where(:not([data-ui-theme="day"]):not([data-ui-theme="night"]):not([data-ui-theme="midnight"])) {',
     );
   });
 
@@ -239,8 +239,8 @@ describe("css", () => {
     expect(fresh().css()).toBe("");
   });
 
-  it("reaches CSS as a variable from every property in MQ_PROPERTIES", () => {
-    for (const property of MQ_PROPERTIES) {
+  it("reaches CSS as a variable from every property in UI_PROPERTIES", () => {
+    for (const property of UI_PROPERTIES) {
       const sheet = fresh({ prefix: `p${property}` });
       const wide = sheet.media({ minWidth: 900 });
       const styles = sheet.create({ box: { [property]: { default: "a", [wide]: "b" } } as ViewStyle });
@@ -305,7 +305,7 @@ describe("the hooks on the web", () => {
     expect(screen.getByText("night white true")).toBeTruthy();
 
     act(() => sheet.setTheme("midnight"));
-    expect(document.documentElement.getAttribute("data-mq-theme")).toBe("midnight");
+    expect(document.documentElement.getAttribute("data-ui-theme")).toBe("midnight");
     expect(screen.getByText("midnight blue true")).toBeTruthy();
 
     act(() => sheet.setTheme("device"));
@@ -322,9 +322,9 @@ describe("the hooks on the web", () => {
       return null;
     }
 
-    document.documentElement.setAttribute("data-mq-theme", "night");
+    document.documentElement.setAttribute("data-ui-theme", "night");
     render(<Probe />);
-    document.documentElement.setAttribute("data-mq-theme", "retired");
+    document.documentElement.setAttribute("data-ui-theme", "retired");
     render(<Probe />);
     expect(seen).toEqual(["night", "day"]);
   });
@@ -394,7 +394,7 @@ describe("the hooks on the web", () => {
     const wide = sheet.media({ minWidth: 700 });
     const styles = sheet.create({ box: { gap: { default: 1, [wide]: 2 } } });
 
-    function Probe({ style }: { style: MQPressableStyleProp }) {
+    function Probe({ style }: { style: UIPressableStyleProp }) {
       return <Pressable style={sheet.useStyle(style)} />;
     }
 
@@ -413,7 +413,7 @@ describe("the hooks on the web", () => {
 
 describe("themes", () => {
   it("leave a token plain when every theme gives it the same value", () => {
-    const sheet = createMQStyleSheet(StyleSheet, {
+    const sheet = createUIStyleSheet(StyleSheet, {
       themes: { day: { gap: 8 }, night: { gap: 8 } },
       defaultTheme: "day",
     });
@@ -423,7 +423,7 @@ describe("themes", () => {
   });
 
   it("take tokens of any kind a style does", () => {
-    const sheet = createMQStyleSheet(StyleSheet, {
+    const sheet = createUIStyleSheet(StyleSheet, {
       themes: {
         roomy: { gutter: 24, column: "50%", weight: "400", layer: 1, shadow: "0 2px 8px #0003" },
         compact: { gutter: 8, column: "100%", weight: "700", layer: 2, shadow: "none" },
@@ -434,7 +434,7 @@ describe("themes", () => {
 
     sheet.create({ box: { padding: gutter, width: column, zIndex: layer, boxShadow: shadow }, title: { fontWeight: weight } });
 
-    const [roomy = "", compact = ""] = sheet.css().split(':root:where([data-mq-theme="compact"])');
+    const [roomy = "", compact = ""] = sheet.css().split(':root:where([data-ui-theme="compact"])');
     const values = (css: string) => [...css.matchAll(/: (.+);/g)].map(([, value]) => value).sort();
 
     expect(values(roomy)).toEqual(["0 2px 8px #0003", "1", "24px", "400", "50%"]);
@@ -447,11 +447,11 @@ describe("themes", () => {
 
     sheet.create({ box: { gap: { default: 1, [MQ({ theme: "night", minWidth: 700 })]: 2 } } });
 
-    expect(sheet.css()).toContain('@media (min-width: 700px) {\n  :root:where([data-mq-theme="night"]) {');
+    expect(sheet.css()).toContain('@media (min-width: 700px) {\n  :root:where([data-ui-theme="night"]) {');
   });
 
   it("refuse a missing token, an unknown name and a device mapping that is not there", () => {
-    const make = (options: object) => () => createMQStyleSheet(StyleSheet, { name: "TestSheet", ...options });
+    const make = (options: object) => () => createUIStyleSheet(StyleSheet, { name: "TestSheet", ...options });
 
     expect(make({ themes: { day: { ink: "a" }, night: {} }, defaultTheme: "day" })).toThrow("the theme night has no token ink");
     expect(make({ themes: { device: {} }, defaultTheme: "device" })).toThrow('cannot have a theme called "device"');
@@ -471,7 +471,7 @@ describe("themes", () => {
 
   it("are checked by the types", () => {
     const missing = () =>
-      createMQStyleSheet(StyleSheet, {
+      createUIStyleSheet(StyleSheet, {
         // @ts-expect-error night has no ink
         themes: { day: { ink: "a", page: "b" }, night: { page: "c" } },
         defaultTheme: "day",
@@ -480,7 +480,7 @@ describe("themes", () => {
     expect(missing).toThrow("the theme night has no token ink");
 
     const unknown = () =>
-      createMQStyleSheet(StyleSheet, {
+      createUIStyleSheet(StyleSheet, {
         themes,
         defaultTheme: "day",
         // @ts-expect-error dusk is not a theme

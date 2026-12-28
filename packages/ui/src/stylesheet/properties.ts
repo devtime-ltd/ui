@@ -1,4 +1,4 @@
-export const MQ_PROPERTIES = [
+export const UI_PROPERTIES = [
   "alignContent",
   "alignItems",
   "alignSelf",
@@ -95,4 +95,4 @@ export const MQ_PROPERTIES = [
   "zIndex",
 ] as const;
 
-export type MQProperty = (typeof MQ_PROPERTIES)[number];
+export type UIProperty = (typeof UI_PROPERTIES)[number];

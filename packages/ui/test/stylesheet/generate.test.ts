@@ -4,11 +4,11 @@ import { join } from "node:path";
 import { StyleSheet } from "react-native-web";
 import { expect, it } from "vitest";
 
-import { createMQStyleSheet } from "../src";
-import { findStyleSheetModules, generateStyleSheetFiles, writeStyleSheetFiles } from "../src/generate";
+import { createUIStyleSheet } from "../../src/stylesheet";
+import { findStyleSheetModules, generateStyleSheetFiles, writeStyleSheetFiles } from "../../src/stylesheet/generate";
 
 it("finds the modules to run, leaving out phone-only files and tests", () => {
-  const root = mkdtempSync(join(tmpdir(), "mq-"));
+  const root = mkdtempSync(join(tmpdir(), "ui-"));
 
   mkdirSync(join(root, "screens"));
   writeFileSync(join(root, "screens/Home.tsx"), "AppSheet.create({})");
@@ -20,9 +20,9 @@ it("finds the modules to run, leaving out phone-only files and tests", () => {
 });
 
 it("runs each module with the loader it is given, then writes the CSS and the manifest", async () => {
-  const root = mkdtempSync(join(tmpdir(), "mq-"));
-  const files = { css: join(root, "generated/mq.css"), manifest: join(root, "generated/mqGenerated.ts") };
-  const sheet = createMQStyleSheet(StyleSheet);
+  const root = mkdtempSync(join(tmpdir(), "ui-"));
+  const files = { css: join(root, "generated/ui.css"), manifest: join(root, "generated/uiGenerated.ts") };
+  const sheet = createUIStyleSheet(StyleSheet);
   const wide = sheet.media({ minWidth: 10 });
   const modules = {
     a: () => sheet.create({ box: { gap: { default: 1, [wide]: 2 } } }),
@@ -42,14 +42,14 @@ it("runs each module with the loader it is given, then writes the CSS and the ma
   ).resolves.toEqual([files.css, files.manifest]);
   expect(readFileSync(files.css, "utf8")).toBe(sheet.css());
   expect(readFileSync(files.manifest, "utf8")).toMatch(
-    /^export const generated: readonly string\[\] = \[\n( {2}"--mq-\w+",\n){2}\];\n$/,
+    /^export const generated: readonly string\[\] = \[\n( {2}"--ui-\w+",\n){2}\];\n$/,
   );
 });
 
 it("in check mode reports stale files and writes nothing", () => {
-  const root = mkdtempSync(join(tmpdir(), "mq-"));
-  const files = { css: join(root, "mq.css"), manifest: join(root, "mqGenerated.ts") };
-  const sheet = createMQStyleSheet(StyleSheet);
+  const root = mkdtempSync(join(tmpdir(), "ui-"));
+  const files = { css: join(root, "ui.css"), manifest: join(root, "uiGenerated.ts") };
+  const sheet = createUIStyleSheet(StyleSheet);
 
   expect(writeStyleSheetFiles({ sheet, ...files, check: true })).toEqual([files.css, files.manifest]);
   expect(writeStyleSheetFiles({ sheet, ...files, check: true })).toHaveLength(2);
