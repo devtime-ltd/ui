@@ -67,6 +67,14 @@ AppStyleSheet.setTheme("night");
 AppStyleSheet.setTheme("device");
 ```
 
+A token holds its value for every theme, so outside `create` it is not a colour you can pass straight to a prop. In a component, `useValue` gives the current one:
+
+```tsx
+const page = AppStyleSheet.useValue(AppStyleSheet.tokens.page);
+
+return <Icon color={page} />;
+```
+
 `deviceTheme` is optional. Without it the app stays on `defaultTheme` until `setTheme` is called.
 
 ## The CSS file
