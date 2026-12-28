@@ -13,6 +13,7 @@ export type MQCompleteThemes<T extends MQThemes> = {
 
 export type MQThemeTokens<T extends MQThemes> = { readonly [K in TokenOf<T>]: T[keyof T][K] };
 
+/** Which theme stands for the device's light setting and which for its dark one. */
 export type MQDeviceTheme<Name extends string = string> = { readonly light: Name; readonly dark: Name };
 
 export type ThemeSetup = {
@@ -22,14 +23,6 @@ export type ThemeSetup = {
 };
 
 export const DEVICE = "device";
-
-/** Says which theme stands for the device's light setting and which for its dark one. */
-export function deviceTheme<const Light extends string, const Dark extends string>(themes: {
-  readonly light: Light;
-  readonly dark: Dark;
-}): MQDeviceTheme<Light | Dark> {
-  return { light: themes.light, dark: themes.dark };
-}
 
 export function choicesOf({ names, device }: ThemeSetup): readonly string[] {
   return device === null ? names : [...names, DEVICE];

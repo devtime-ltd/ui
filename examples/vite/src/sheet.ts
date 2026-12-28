@@ -1,4 +1,4 @@
-import { createMQHelpers, createMQStyleSheet, deviceTheme } from "@devtime-ltd/mq-stylesheet";
+import { createMQHelpers, createMQStyleSheet } from "@devtime-ltd/mq-stylesheet";
 import { StyleSheet } from "react-native";
 
 import { generated } from "./generated/mqGenerated";
@@ -11,7 +11,7 @@ export const AppStyleSheet = createMQStyleSheet(StyleSheet, {
     midnight: { page: "#000000", ink: "#99ccff", action: "#7eb0ff" },
   },
   defaultTheme: "day",
-  deviceTheme: deviceTheme({ light: "day", dark: "night" }),
+  deviceTheme: { light: "day", dark: "night" },
   generated,
 });
 export const MQ = createMQHelpers(AppStyleSheet);

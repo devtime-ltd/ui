@@ -1,5 +1,5 @@
 import type { MQStyleProp } from "@devtime-ltd/mq-stylesheet";
-import { createMQHelpers, createMQStyleSheet, deviceTheme } from "@devtime-ltd/mq-stylesheet";
+import { createMQHelpers, createMQStyleSheet } from "@devtime-ltd/mq-stylesheet";
 import { act, render, screen } from "@testing-library/react-native";
 import type { ViewStyle } from "react-native";
 import { AccessibilityInfo, Appearance, Dimensions, StyleSheet, View } from "react-native";
@@ -116,7 +116,7 @@ it("follows the device through deviceTheme, and lets the app override it", async
   const sheet = createMQStyleSheet(StyleSheet, {
     themes: { day: { ink: "black" }, night: { ink: "white" }, midnight: { ink: "blue" } },
     defaultTheme: "device",
-    deviceTheme: deviceTheme({ light: "day", dark: "night" }),
+    deviceTheme: { light: "day", dark: "night" },
   });
   const seen: string[] = [];
 

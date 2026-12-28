@@ -13,5 +13,4 @@ export type {
 } from "./createMQStyleSheet";
 export { MQ_PROPERTIES } from "./properties";
 export type { MQProperty } from "./properties";
-export { deviceTheme } from "./themes";
 export type { MQDeviceTheme, MQThemes } from "./themes";

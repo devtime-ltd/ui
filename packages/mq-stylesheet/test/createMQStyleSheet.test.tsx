@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native-web";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { MQPressableStyleProp, MQStyleSheetOptions } from "../src";
-import { MQ_PROPERTIES, createMQHelpers, createMQStyleSheet, deviceTheme } from "../src";
+import { MQ_PROPERTIES, createMQHelpers, createMQStyleSheet } from "../src";
 import { installMatchMedia } from "./matchMedia";
 
 function fresh(options: MQStyleSheetOptions = {}) {
@@ -21,7 +21,7 @@ function themed(options: { defaultTheme?: "day" | "night" | "midnight" | "device
     name: "TestSheet",
     themes,
     defaultTheme,
-    ...(followDevice ? { deviceTheme: deviceTheme({ light: "day", dark: "night" }) } : {}),
+    ...(followDevice ? { deviceTheme: { light: "day", dark: "night" } } : {}),
   });
 }
 
@@ -427,5 +427,15 @@ describe("themes", () => {
       });
 
     expect(missing).toThrow("the theme night has no token ink");
+
+    const unknown = () =>
+      createMQStyleSheet(StyleSheet, {
+        themes,
+        defaultTheme: "day",
+        // @ts-expect-error dusk is not a theme
+        deviceTheme: { light: "day", dark: "dusk" },
+      });
+
+    expect(unknown).toThrow('names "dusk"');
   });
 });
