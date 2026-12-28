@@ -51,11 +51,11 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/devtime-ltd/mq-stylesheet.git",
+    "url": "git+https://github.com/devtime-ltd/ui.git",
     "directory": "packages/ui"
   },
-  "homepage": "https://github.com/devtime-ltd/mq-stylesheet#readme",
-  "bugs": "https://github.com/devtime-ltd/mq-stylesheet/issues",
+  "homepage": "https://github.com/devtime-ltd/ui#readme",
+  "bugs": "https://github.com/devtime-ltd/ui/issues",
   "peerDependencies": {
     "react": ">=18",
     "react-native": "*"
