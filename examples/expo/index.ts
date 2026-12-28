@@ -1,6 +1,6 @@
 import { registerRootComponent } from "expo";
 
-import { App } from "./src/App";
+import { Root } from "./src/Root";
 import "./src/uiCss";
 
-registerRootComponent(App);
+registerRootComponent(Root);

@@ -75,3 +75,38 @@ test("keeps a saved theme after hydration", async ({ page }) => {
   await expect(page.getByTestId("page")).toHaveCSS("background-color", DARK);
   await expect(page.getByTestId("toggle")).toContainText("night #e8edf5");
 });
+
+test.describe("text", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("has its variant's size and weight for the width, in the served HTML", async ({ page }) => {
+    await page.setViewportSize({ width: 400, height: 800 });
+    await page.goto("/");
+
+    const heading = page.getByRole("heading", { level: 1, name: "Your week" });
+
+    await expect(heading).toHaveCSS("font-size", "24px");
+    await expect(heading).toHaveCSS("font-weight", "400");
+    await page.setViewportSize({ width: 900, height: 800 });
+    await expect(heading).toHaveCSS("font-size", "32px");
+    await expect(heading).toHaveCSS("line-height", "40px");
+    await expect(heading).toHaveCSS("font-weight", "700");
+  });
+});
+
+test("text passes down through text, and through Views where asked", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByTestId("bold-italic")).toHaveCSS("font-weight", "700");
+  await expect(page.getByTestId("bold-italic")).toHaveCSS("font-style", "italic");
+  await expect(page.getByTestId("bold")).toHaveCSS("color", "rgb(11, 95, 255)");
+  await expect(page.getByTestId("nested-eyebrow")).toHaveCSS("text-transform", "uppercase");
+  await expect(page.getByTestId("in-view")).toHaveCSS("font-size", "11px");
+  await expect(page.getByTestId("in-view")).toHaveCSS("text-align", "right");
+  await expect(page.getByTestId("animated")).toHaveCSS("opacity", "0.5");
+  await expect(page.getByTestId("name")).toHaveCSS("font-weight", "700");
+
+  await page.getByTestId("toggle").click();
+  await expect(page.getByTestId("sentence")).toHaveCSS("color", "rgb(232, 237, 245)");
+  await expect(page.getByTestId("bold")).toHaveCSS("color", "rgb(126, 176, 255)");
+  await expect(page.getByTestId("in-view")).toHaveCSS("color", "rgb(232, 237, 245)");
+});

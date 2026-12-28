@@ -1,6 +1,6 @@
 # Devtime UI
 
-UI pieces for React Native, React Native for Web and Expo. A stylesheet for now, components to follow.
+UI pieces for React Native, React Native for Web and Expo: a stylesheet and text, with more to follow.
 
 ```sh
 npm install @devtime-ltd/ui
@@ -98,6 +98,61 @@ await generateStyleSheetFiles({
 ```
 
 Full scripts for Vite and Expo are in [`examples`](examples).
+
+## Text
+
+Text styles are defined once, as variants, and each text names the one it wants. Their values can follow the screen or the theme, like any other style.
+
+```ts
+// styles.ts
+import { createUIText } from "@devtime-ltd/ui/text";
+import { Text } from "react-native";
+
+export const text = createUIText(AppStyleSheet, Text, {
+  fonts: {
+    Inter: { "400": "Inter_400Regular", "400 italic": "Inter_400Regular_Italic", "700": "Inter_700Bold" },
+  },
+  colors: { dim: "#777" },
+  defaultVariant: "body",
+  variants: {
+    body: { fontSize: 16, lineHeight: 24, fontWeight: "400", color: AppStyleSheet.tokens.ink },
+    heading: { fontSize: { default: 24, [MQ.minWidth(640)]: 32 }, lineHeight: 40, fontWeight: "700" },
+  },
+});
+
+export const UIText = text.Text;
+```
+
+```tsx
+<UIText variant="heading" headingLevel={1}>Your week</UIText>
+<UIText>Due <UIText weight="700">today</UIText></UIText>
+<UIText color="dim" style={styles.centred}>Saved</UIText>
+```
+
+- `weight`, `italic` and `color` change one thing about a variant. They pass down to nested text, as the variant does. Everything else goes in `style`.
+- A variant with no `color` has the default variant's, or that of the text around it.
+- `headingLevel` makes a heading for screen readers, and an `h1` to `h6` on the web. It does not change the look.
+- `fonts` names the loaded font for each weight, as `useFonts` from Expo needs. Leave it out when the fonts are embedded as one family with weights.
+
+Text inside a `View` does not follow the text settings around it unless it is in `text.Defaults`:
+
+```tsx
+<text.Defaults variant="heading" style={{ textAlign: "center" }}>
+  <Card />
+</text.Defaults>
+```
+
+`text.wrap` gives another component the same props. Call it at module level:
+
+```tsx
+export const UITextInput = text.wrap(TextInput);
+export const UIAnimatedText = text.wrap(Animated.Text, { inherit: true });
+export const UIChip = text.wrap(Chip, { styleProp: "labelStyle" });
+```
+
+A wrapped component ignores the text around it unless it has `inherit`.
+
+Keep `createUIText` in the same file as the stylesheet, so that the CSS script finds its styles.
 
 ## Licence
 

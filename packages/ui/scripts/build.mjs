@@ -16,7 +16,7 @@ const types = join(dist, "types");
 for (const file of readdirSync(types, { recursive: true }).filter((name) => name.endsWith(".d.ts"))) {
   const path = join(types, file);
 
-  writeFileSync(path, readFileSync(path, "utf8").replace(/(from ")(\.\/[^"]+)(")/g, "$1$2.js$3"));
+  writeFileSync(path, readFileSync(path, "utf8").replace(/(from ")(\.\.?\/[^"]+)(")/g, "$1$2.js$3"));
 }
 
 await build({
@@ -31,7 +31,7 @@ await build({
 writeFileSync(join(dist, "cjs/package.json"), `${JSON.stringify({ type: "commonjs" })}\n`);
 
 await build({
-  entryPoints: [join(src, "stylesheet/index.ts"), join(src, "stylesheet/generate.ts")],
+  entryPoints: ["stylesheet/index.ts", "stylesheet/generate.ts", "text/index.ts"].map((file) => join(src, file)),
   outbase: src,
   outdir: join(dist, "esm"),
   bundle: true,

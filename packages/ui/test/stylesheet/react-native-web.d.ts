@@ -1,3 +1,3 @@
 declare module "react-native-web" {
-  export { Pressable, StyleSheet, Text, View } from "react-native";
+  export { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 }

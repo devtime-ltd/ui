@@ -3,6 +3,7 @@ import type { PressableProps, ViewProps, ViewStyle } from "react-native";
 import { Pressable, Text, TextInput, View } from "react-native";
 
 import { AppStyleSheet, MQ, tokens } from "./sheet";
+import { Words } from "./Words";
 
 type BoxProps = Omit<ViewProps, "style"> & { style?: UIStyleProp<ViewStyle> };
 type ButtonProps = Omit<PressableProps, "style"> & { style?: UIPressableStyleProp };
@@ -40,6 +41,7 @@ export function App() {
       <Button accessibilityRole="button" onPress={() => AppStyleSheet.setTheme("device")} style={() => styles.button} testID="device">
         <Text>Follow the device</Text>
       </Button>
+      <Words />
     </Box>
   );
 }

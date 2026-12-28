@@ -37,3 +37,23 @@ test("switches between three themes, and follows the device when asked", async (
   await expect(background).toHaveCSS("background-color", LIGHT);
   await expect(page.getByTestId("toggle")).toContainText("day #1c2430");
 });
+
+test("shows each weight and slope from its own font file", async ({ page }) => {
+  const files: string[] = [];
+
+  page.on("response", (response) => /\.ttf/.test(response.url()) && files.push(response.url()));
+  await page.setViewportSize({ width: 400, height: 800 });
+  await page.goto("/");
+  await expect(page.getByTestId("sentence")).toHaveCSS("font-family", "Inter_400Regular");
+  await expect(page.getByTestId("italic")).toHaveCSS("font-family", "Inter_400Regular_Italic");
+  await expect(page.getByTestId("bold")).toHaveCSS("font-family", "Inter_700Bold");
+  await expect(page.getByTestId("bold-italic")).toHaveCSS("font-family", "Inter_700Bold_Italic");
+  await expect(page.getByTestId("bold-italic")).toHaveCSS("font-weight", "400");
+  await expect(page.getByTestId("bold-italic")).toHaveCSS("font-style", "normal");
+  await expect(page.getByTestId("name")).toHaveCSS("font-family", "Inter_700Bold");
+  await expect(page.getByTestId("heading")).toHaveCSS("font-family", "Inter_400Regular");
+  await page.setViewportSize({ width: 900, height: 800 });
+  await expect(page.getByTestId("heading")).toHaveCSS("font-family", "Inter_700Bold");
+  expect(await page.evaluate(() => [...document.fonts].filter((font) => font.status === "loaded").length)).toBe(4);
+  expect(files).toHaveLength(4);
+});

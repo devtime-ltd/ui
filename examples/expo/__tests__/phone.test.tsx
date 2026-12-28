@@ -1,11 +1,11 @@
 import type { UIStyleProp } from "@devtime-ltd/ui/stylesheet";
 import { createMQHelpers, createUIStyleSheet } from "@devtime-ltd/ui/stylesheet";
 import { act, render, screen } from "@testing-library/react-native";
-import type { ViewStyle } from "react-native";
+import type { StyleProp, TextStyle, ViewStyle } from "react-native";
 import { AccessibilityInfo, Appearance, Dimensions, StyleSheet, View } from "react-native";
 
 import { App } from "../src/App";
-import { AppStyleSheet } from "../src/sheet";
+import { AppStyleSheet, text, UIText } from "../src/sheet";
 
 async function resizeWindow(width: number, height = 900) {
   await act(async () => {
@@ -229,4 +229,63 @@ it("renders the example app, following Pressable's state and the chosen theme", 
   expect(screen.getByTestId("toggle")).toHaveStyle({ backgroundColor: "#7eb0ff" });
   expect(screen.getByTestId("page")).toHaveStyle({ backgroundColor: "#11151c" });
   expect(screen.getByTestId("input").props.placeholderTextColor).toBe("#e8edf5");
+});
+
+describe("text", () => {
+  const FONT = { fontWeight: "normal", fontStyle: "normal" } as const;
+
+  it("picks the font file for each weight and slope, and turns off the phone's own", async () => {
+    await render(<App />);
+    expect(screen.getByTestId("sentence")).toHaveStyle({ ...FONT, fontFamily: "Inter_400Regular", fontSize: 16, color: "#1c2430" });
+    expect(screen.getByTestId("italic")).toHaveStyle({ ...FONT, fontFamily: "Inter_400Regular_Italic" });
+    expect(screen.getByTestId("bold")).toHaveStyle({ ...FONT, fontFamily: "Inter_700Bold", color: "#0b5fff" });
+    expect(screen.getByTestId("bold-italic")).toHaveStyle({ ...FONT, fontFamily: "Inter_700Bold_Italic" });
+    expect(screen.getByTestId("name")).toHaveStyle({ ...FONT, fontFamily: "Inter_700Bold", fontSize: 16 });
+  });
+
+  it("follows the width and the theme", async () => {
+    await render(<App />);
+    expect(screen.getByTestId("heading")).toHaveStyle({ fontSize: 24, lineHeight: 30, fontFamily: "Inter_400Regular" });
+
+    await resizeWindow(800);
+    await act(async () => AppStyleSheet.setTheme("night"));
+    expect(screen.getByTestId("heading")).toHaveStyle({ fontSize: 32, lineHeight: 40, fontFamily: "Inter_700Bold", color: "#e8edf5" });
+    expect(screen.getByTestId("in-view")).toHaveStyle({ fontSize: 11, textAlign: "right", color: "#e8edf5" });
+    expect(screen.getByTestId("animated")).toHaveStyle({ fontSize: 32, opacity: 0.5 });
+  });
+
+  it("is read out as a heading, and only where asked", async () => {
+    await render(<App />);
+    expect(screen.getAllByRole("header")).toEqual([screen.getByTestId("heading")]);
+    expect(screen.getByTestId("heading").props["aria-level"]).toBeUndefined();
+    expect(screen.getByTestId("heading").props.allowFontScaling).not.toBe(false);
+  });
+
+  it("leaves what the outer text's style sets alone when nested text names no variant", async () => {
+    await render(
+      <UIText style={{ fontSize: 40 }}>
+        A <UIText testID="nested" weight="700">b</UIText>
+      </UIText>,
+    );
+
+    const { fontSize, fontFamily } = StyleSheet.flatten(screen.getByTestId("nested").props.style);
+
+    expect([fontSize, fontFamily]).toEqual([undefined, "Inter_700Bold"]);
+  });
+
+  it("renders again only for a condition its own variant uses", async () => {
+    const rendered = jest.fn();
+    const Probe = text.wrap(function Plain({ style }: { style?: StyleProp<TextStyle> }) {
+      rendered(style);
+
+      return null;
+    });
+
+    await render(<Probe variant="body" />);
+    rendered.mockClear();
+    await resizeWindow(800);
+    expect(rendered).not.toHaveBeenCalled();
+    await act(async () => AppStyleSheet.setTheme("night"));
+    expect(rendered).toHaveBeenCalledTimes(1);
+  });
 });
