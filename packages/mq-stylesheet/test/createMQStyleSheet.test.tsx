@@ -338,6 +338,57 @@ describe("the hooks on the web", () => {
     expect(renderToString(<Probe sheet={themed({ defaultTheme: "night" })} />)).toBe("<p>white false night</p>");
   });
 
+  it("re-render only when their own answer changes, and never for a style", () => {
+    const sheet = themed();
+    const wide = sheet.media({ minWidth: 700 });
+    const styles = sheet.create({ box: { color: sheet.tokens.ink, padding: { default: 8, [wide]: 16 } } });
+    const renders = { style: 0, styleFunction: 0, ink: 0, wide: 0 };
+
+    function Style() {
+      renders.style += 1;
+
+      return <View style={sheet.useStyle(styles.box)} />;
+    }
+
+    function StyleFunction() {
+      renders.styleFunction += 1;
+
+      return <Pressable style={sheet.useStyle(({ pressed }) => pressed && styles.box)} />;
+    }
+
+    function Ink() {
+      renders.ink += 1;
+
+      return <p>{sheet.useValue(sheet.tokens.ink)}</p>;
+    }
+
+    function Wide() {
+      renders.wide += 1;
+
+      return <p>{String(sheet.useMedia(wide))}</p>;
+    }
+
+    render(
+      <>
+        <Style />
+        <StyleFunction />
+        <Ink />
+        <Wide />
+      </>,
+    );
+    const before = { ...renders };
+    const since = () => Object.entries(renders).map(([name, count]) => count - before[name as keyof typeof before]);
+
+    act(() => screenSize.change({ width: 699 }));
+    expect(since()).toEqual([0, 0, 0, 0]);
+
+    act(() => screenSize.change({ width: 700 }));
+    expect(since()).toEqual([0, 0, 0, 1]);
+
+    act(() => sheet.setTheme("night"));
+    expect(since()).toEqual([0, 0, 1, 1]);
+  });
+
   it("useStyle passes a created style through and refuses one that skipped create", () => {
     const sheet = fresh();
     const wide = sheet.media({ minWidth: 700 });

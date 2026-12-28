@@ -93,6 +93,46 @@ it("re-renders only when a condition its styles use changes", async () => {
   expect(rendered).toHaveBeenLastCalledWith({ paddingTop: 16, backgroundColor: "black" });
 });
 
+it("re-renders a style function when any condition of the sheet changes, and a plain style only for its own", async () => {
+  const { sheet, MQ } = fresh();
+  const styles = sheet.create({
+    box: { paddingTop: { default: 8, [MQ.minWidth(700)]: 16 } },
+    other: { paddingTop: { default: 8, [MQ.minWidth(500)]: 16 } },
+  });
+  const plain = jest.fn();
+  const styleFunction = jest.fn();
+
+  function Plain() {
+    plain(sheet.useStyle(styles.box));
+
+    return null;
+  }
+
+  function StyleFunction() {
+    styleFunction(sheet.useStyle(({ pressed }) => pressed && styles.box));
+
+    return null;
+  }
+
+  await render(
+    <>
+      <Plain />
+      <StyleFunction />
+    </>,
+  );
+  plain.mockClear();
+  styleFunction.mockClear();
+
+  await resizeWindow(499);
+  expect([plain.mock.calls.length, styleFunction.mock.calls.length]).toEqual([0, 0]);
+
+  await resizeWindow(500);
+  expect([plain.mock.calls.length, styleFunction.mock.calls.length]).toEqual([0, 1]);
+
+  await resizeWindow(700);
+  expect([plain.mock.calls.length, styleFunction.mock.calls.length]).toEqual([1, 2]);
+});
+
 it("hands on a style with nothing to resolve as the same object, and keeps it inside an array", async () => {
   const { sheet, MQ } = fresh();
   const animated = { opacity: 1, viewDescriptors: {} };
