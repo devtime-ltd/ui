@@ -1,0 +1,28 @@
+{
+  "name": "example-vite",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npm run mq-css && vite",
+    "mq-css": "node scripts/mq-css.mjs",
+    "build": "npm run mq-css -- --check && vite build && vite build --ssr src/prerender.tsx --outDir dist-ssr && node scripts/prerender.mjs",
+    "preview": "vite preview --port 4183 --strictPort",
+    "typecheck": "tsc --noEmit",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@devtime-ltd/mq-stylesheet": "*",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-native-web": "~0.21.4"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0",
+    "react-native": "0.88.1"
+  }
+}
