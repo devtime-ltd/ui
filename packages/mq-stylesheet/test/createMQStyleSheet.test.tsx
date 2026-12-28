@@ -14,14 +14,14 @@ function fresh(options: MQStyleSheetOptions = {}) {
 
 const themes = { day: { ink: "black", gap: 8 }, night: { ink: "white", gap: 8 }, midnight: { ink: "blue", gap: 4 } };
 
-function themed(options: { defaultTheme?: "day" | "night" | "midnight" | "device"; plugIn?: boolean } = {}) {
-  const { defaultTheme = "day", plugIn = false } = options;
+function themed(options: { defaultTheme?: "day" | "night" | "midnight" | "device"; followDevice?: boolean } = {}) {
+  const { defaultTheme = "day", followDevice = false } = options;
 
   return createMQStyleSheet(StyleSheet, {
     name: "TestSheet",
     themes,
     defaultTheme,
-    ...(plugIn ? { deviceTheme: deviceTheme({ light: "day", dark: "night" }) } : {}),
+    ...(followDevice ? { deviceTheme: deviceTheme({ light: "day", dark: "night" }) } : {}),
   });
 }
 
@@ -204,7 +204,7 @@ describe("css", () => {
     expect(sheet.css()).not.toContain("data-mq-theme");
   });
 
-  it("writes one rule for each theme and nothing for the device without the plug-in", () => {
+  it("writes one rule for each theme and nothing for the device without a deviceTheme", () => {
     const sheet = themed();
 
     sheet.create({ box: { color: sheet.theme.ink } });
@@ -217,7 +217,7 @@ describe("css", () => {
   });
 
   it("follows the device only when the page asks, if locked to a theme", () => {
-    const sheet = themed({ plugIn: true });
+    const sheet = themed({ followDevice: true });
 
     sheet.create({ box: { color: sheet.theme.ink } });
 
@@ -226,7 +226,7 @@ describe("css", () => {
   });
 
   it("follows the device on a page with no theme attribute, if that is the default", () => {
-    const sheet = themed({ defaultTheme: "device", plugIn: true });
+    const sheet = themed({ defaultTheme: "device", followDevice: true });
 
     sheet.create({ box: { color: sheet.theme.ink } });
 
@@ -291,8 +291,8 @@ describe("the hooks on the web", () => {
     expect(screen.getByText("16 true")).toBeTruthy();
   });
 
-  it("follow the device through the plug-in, and the theme the app sets over it", () => {
-    const sheet = themed({ defaultTheme: "device", plugIn: true });
+  it("follow the device through deviceTheme, and the theme the app sets over it", () => {
+    const sheet = themed({ defaultTheme: "device", followDevice: true });
 
     function Probe() {
       return <p>{`${sheet.useTheme()} ${sheet.useValue(sheet.theme.ink)} ${sheet.useMedia({ colorScheme: "dark" })}`}</p>;
@@ -334,7 +334,7 @@ describe("the hooks on the web", () => {
       return <p>{`${sheet.useValue(sheet.theme.ink)} ${sheet.useMedia({ minWidth: 1 })} ${sheet.useTheme()}`}</p>;
     }
 
-    expect(renderToString(<Probe sheet={themed({ defaultTheme: "device", plugIn: true })} />)).toBe("<p>black false day</p>");
+    expect(renderToString(<Probe sheet={themed({ defaultTheme: "device", followDevice: true })} />)).toBe("<p>black false day</p>");
     expect(renderToString(<Probe sheet={themed({ defaultTheme: "night" })} />)).toBe("<p>white false night</p>");
   });
 

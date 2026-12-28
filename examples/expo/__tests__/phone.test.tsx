@@ -111,7 +111,7 @@ it("hands on a style with nothing to resolve as the same object, and keeps it in
   expect((seen[1] as unknown[])[1]).toBe(animated);
 });
 
-it("follows the device through the plug-in, and lets the app override it", async () => {
+it("follows the device through deviceTheme, and lets the app override it", async () => {
   const deviceScheme = watchDeviceScheme();
   const sheet = createMQStyleSheet(StyleSheet, {
     themes: { day: { ink: "black" }, night: { ink: "white" }, midnight: { ink: "blue" } },
@@ -135,7 +135,7 @@ it("follows the device through the plug-in, and lets the app override it", async
   expect(seen).toEqual(["day black", "night white", "midnight blue", "night white"]);
 });
 
-it("ignores the device's setting without the plug-in", async () => {
+it("ignores the device's setting without a deviceTheme", async () => {
   const deviceScheme = watchDeviceScheme();
   const sheet = createMQStyleSheet(StyleSheet, {
     themes: { day: { ink: "black" }, night: { ink: "white" } },
