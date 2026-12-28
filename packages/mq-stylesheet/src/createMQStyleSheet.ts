@@ -48,7 +48,7 @@ export type MQStyleSheet<Themes extends MQThemes = MQThemes> = {
   };
   readonly useValue: <T>(value: MQConditional<T>) => T;
   readonly useMedia: (condition: MQCondition<MQThemeName<Themes>> | MQMediaQuery) => boolean;
-  readonly theme: { readonly [K in keyof MQThemeTokens<Themes>]: MQConditional<MQThemeTokens<Themes>[K]> };
+  readonly tokens: { readonly [K in keyof MQThemeTokens<Themes>]: MQConditional<MQThemeTokens<Themes>[K]> };
   readonly useTheme: () => MQThemeName<Themes>;
   readonly setTheme: (choice: MQThemeName<Themes> | typeof DEVICE) => void;
   readonly themeAttribute: string;
@@ -326,7 +326,7 @@ export function createMQStyleSheet<const Themes extends MQThemes = {}>(
     environment.setTheme(choice);
   }
 
-  function themeTokens(): Record<string, MQConditional<string | number>> {
+  function conditionalTokens(): Record<string, MQConditional<string | number>> {
     if (themes === null) {
       return {};
     }
@@ -355,7 +355,7 @@ export function createMQStyleSheet<const Themes extends MQThemes = {}>(
     useStyle: (isWeb ? useStyleOnWeb : useStyleOnPhones) as MQStyleSheet["useStyle"],
     useValue,
     useMedia,
-    theme: themeTokens() as MQStyleSheet<Themes>["theme"],
+    tokens: conditionalTokens() as MQStyleSheet<Themes>["tokens"],
     useTheme: useTheme as MQStyleSheet<Themes>["useTheme"],
     setTheme,
     themeAttribute,

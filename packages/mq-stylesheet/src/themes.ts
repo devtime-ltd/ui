@@ -66,7 +66,7 @@ export function setUpThemes(
 
     for (const token of tokens) {
       if (!(token in theme)) {
-        throw new Error(`${sheet}: the theme ${name} has no ${token}, which another theme defines.`);
+        throw new Error(`${sheet}: the theme ${name} has no token ${token}, which another theme defines.`);
       }
     }
   }

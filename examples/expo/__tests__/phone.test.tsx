@@ -121,7 +121,7 @@ it("follows the device through deviceTheme, and lets the app override it", async
   const seen: string[] = [];
 
   function Probe() {
-    seen.push(`${sheet.useTheme()} ${sheet.useValue(sheet.theme.ink)}`);
+    seen.push(`${sheet.useTheme()} ${sheet.useValue(sheet.tokens.ink)}`);
 
     return null;
   }

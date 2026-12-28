@@ -2,7 +2,7 @@ import type { MQPressableStyleProp, MQStyleProp } from "@devtime-ltd/mq-styleshe
 import type { PressableProps, ViewProps, ViewStyle } from "react-native";
 import { Pressable, Text, TextInput, View } from "react-native";
 
-import { AppStyleSheet, MQ, colors } from "./sheet";
+import { AppStyleSheet, MQ, tokens } from "./sheet";
 
 type BoxProps = Omit<ViewProps, "style"> & { style?: MQStyleProp<ViewStyle> };
 type ButtonProps = Omit<PressableProps, "style"> & { style?: MQPressableStyleProp };
@@ -24,7 +24,7 @@ function choose(theme: Parameters<typeof AppStyleSheet.setTheme>[0]) {
 
 export function App() {
   const theme = AppStyleSheet.useTheme();
-  const ink = AppStyleSheet.useValue(colors.ink);
+  const ink = AppStyleSheet.useValue(tokens.ink);
   const wide = AppStyleSheet.useMedia({ minWidth: 700 });
 
   return (
@@ -50,9 +50,9 @@ export function App() {
 }
 
 const styles = AppStyleSheet.create({
-  page: { backgroundColor: colors.page, padding: { default: 16, [MQ.minWidth(700)]: 32 }, gap: 16, minHeight: 400 },
+  page: { backgroundColor: tokens.page, padding: { default: 16, [MQ.minWidth(700)]: 32 }, gap: 16, minHeight: 400 },
   row: { flexDirection: { default: "column", [MQ.minWidth(700)]: "row" }, gap: 16 },
-  card: { borderColor: colors.ink, borderWidth: 1, flexGrow: 1, height: 80 },
-  button: { backgroundColor: colors.action, padding: 12 },
+  card: { borderColor: tokens.ink, borderWidth: 1, flexGrow: 1, height: 80 },
+  button: { backgroundColor: tokens.action, padding: 12 },
   pressed: { opacity: 0.5 },
 });

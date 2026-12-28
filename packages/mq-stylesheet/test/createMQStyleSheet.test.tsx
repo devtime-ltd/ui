@@ -207,7 +207,7 @@ describe("css", () => {
   it("writes one rule for each theme and nothing for the device without a deviceTheme", () => {
     const sheet = themed();
 
-    sheet.create({ box: { color: sheet.theme.ink } });
+    sheet.create({ box: { color: sheet.tokens.ink } });
 
     const [ink] = sheet.variableNames();
 
@@ -219,7 +219,7 @@ describe("css", () => {
   it("follows the device only when the page asks, if locked to a theme", () => {
     const sheet = themed({ followDevice: true });
 
-    sheet.create({ box: { color: sheet.theme.ink } });
+    sheet.create({ box: { color: sheet.tokens.ink } });
 
     expect(sheet.css()).toContain('@media (prefers-color-scheme: dark) {\n  :root:where([data-mq-theme="device"]) {');
     expect(sheet.css()).not.toContain(":not(");
@@ -228,7 +228,7 @@ describe("css", () => {
   it("follows the device on a page with no theme attribute, if that is the default", () => {
     const sheet = themed({ defaultTheme: "device", followDevice: true });
 
-    sheet.create({ box: { color: sheet.theme.ink } });
+    sheet.create({ box: { color: sheet.tokens.ink } });
 
     expect(sheet.css()).toContain(
       '@media (prefers-color-scheme: dark) {\n  :root:where(:not([data-mq-theme="day"]):not([data-mq-theme="night"]):not([data-mq-theme="midnight"])) {',
@@ -295,7 +295,7 @@ describe("the hooks on the web", () => {
     const sheet = themed({ defaultTheme: "device", followDevice: true });
 
     function Probe() {
-      return <p>{`${sheet.useTheme()} ${sheet.useValue(sheet.theme.ink)} ${sheet.useMedia({ colorScheme: "dark" })}`}</p>;
+      return <p>{`${sheet.useTheme()} ${sheet.useValue(sheet.tokens.ink)} ${sheet.useMedia({ colorScheme: "dark" })}`}</p>;
     }
 
     render(<Probe />);
@@ -331,7 +331,7 @@ describe("the hooks on the web", () => {
 
   it("answer on the server with the default theme, or with the device's light one", () => {
     function Probe({ sheet }: { sheet: ReturnType<typeof themed> }) {
-      return <p>{`${sheet.useValue(sheet.theme.ink)} ${sheet.useMedia({ minWidth: 1 })} ${sheet.useTheme()}`}</p>;
+      return <p>{`${sheet.useValue(sheet.tokens.ink)} ${sheet.useMedia({ minWidth: 1 })} ${sheet.useTheme()}`}</p>;
     }
 
     expect(renderToString(<Probe sheet={themed({ defaultTheme: "device", followDevice: true })} />)).toBe("<p>black false day</p>");
@@ -367,8 +367,27 @@ describe("themes", () => {
       defaultTheme: "day",
     });
 
-    expect(sheet.create({ box: { gap: sheet.theme.gap } }).box.gap).toBe(8);
+    expect(sheet.create({ box: { gap: sheet.tokens.gap } }).box.gap).toBe(8);
     expect(sheet.css()).toBe("");
+  });
+
+  it("take tokens of any kind a style does", () => {
+    const sheet = createMQStyleSheet(StyleSheet, {
+      themes: {
+        roomy: { gutter: 24, column: "50%", weight: "400", layer: 1, shadow: "0 2px 8px #0003" },
+        compact: { gutter: 8, column: "100%", weight: "700", layer: 2, shadow: "none" },
+      },
+      defaultTheme: "roomy",
+    });
+    const { gutter, column, weight, layer, shadow } = sheet.tokens;
+
+    sheet.create({ box: { padding: gutter, width: column, zIndex: layer, boxShadow: shadow }, title: { fontWeight: weight } });
+
+    const [roomy = "", compact = ""] = sheet.css().split(':root:where([data-mq-theme="compact"])');
+    const values = (css: string) => [...css.matchAll(/: (.+);/g)].map(([, value]) => value).sort();
+
+    expect(values(roomy)).toEqual(["0 2px 8px #0003", "1", "24px", "400", "50%"]);
+    expect(values(compact)).toEqual(["100%", "2", "700", "8px", "none"]);
   });
 
   it("can be named in a single style, with other conditions", () => {
@@ -383,7 +402,7 @@ describe("themes", () => {
   it("refuse a missing token, an unknown name and a device mapping that is not there", () => {
     const make = (options: object) => () => createMQStyleSheet(StyleSheet, { name: "TestSheet", ...options });
 
-    expect(make({ themes: { day: { ink: "a" }, night: {} }, defaultTheme: "day" })).toThrow("the theme night has no ink");
+    expect(make({ themes: { day: { ink: "a" }, night: {} }, defaultTheme: "day" })).toThrow("the theme night has no token ink");
     expect(make({ themes: { device: {} }, defaultTheme: "device" })).toThrow('cannot have a theme called "device"');
     expect(make({ themes, defaultTheme: "device" })).toThrow("needs a defaultTheme");
     expect(make({ themes })).toThrow("needs a defaultTheme");
@@ -407,6 +426,6 @@ describe("themes", () => {
         defaultTheme: "day",
       });
 
-    expect(missing).toThrow("the theme night has no ink");
+    expect(missing).toThrow("the theme night has no token ink");
   });
 });

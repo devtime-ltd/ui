@@ -16,4 +16,4 @@ export const AppStyleSheet = createMQStyleSheet(StyleSheet, {
 });
 export const MQ = createMQHelpers(AppStyleSheet);
 
-export const colors = AppStyleSheet.theme;
+export const tokens = AppStyleSheet.tokens;

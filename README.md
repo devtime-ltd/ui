@@ -44,6 +44,8 @@ For values that are not styles there are three hooks: `useValue(conditional)`, `
 
 ## Themes
 
+A theme is a named set of tokens. A token is any string or number a style takes, such as a colour or a size, and every theme has the same tokens.
+
 ```ts
 import { createMQStyleSheet, deviceTheme } from "@devtime-ltd/mq-stylesheet";
 
@@ -58,7 +60,7 @@ export const AppStyleSheet = createMQStyleSheet(StyleSheet, {
 });
 
 const styles = AppStyleSheet.create({
-  page: { backgroundColor: AppStyleSheet.theme.page },
+  page: { backgroundColor: AppStyleSheet.tokens.page },
 });
 
 AppStyleSheet.setTheme("night");
