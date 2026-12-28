@@ -60,7 +60,7 @@ export function setUpThemes(
   for (const [name, theme] of Object.entries(themes)) {
     if (name === DEVICE || !/^[\w-]+$/.test(name)) {
       throw new Error(
-        `${sheet} cannot have a theme called ${JSON.stringify(name)}. Use letters, digits, hyphens and underscores, and not "${DEVICE}", which setTheme takes to mean the device's setting.`,
+        `${sheet} cannot have a theme called ${JSON.stringify(name)}. Use letters, digits, hyphens and underscores. "${DEVICE}" is reserved.`,
       );
     }
 

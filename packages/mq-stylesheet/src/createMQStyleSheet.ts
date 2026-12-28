@@ -142,7 +142,7 @@ export function createMQStyleSheet<const Themes extends MQThemes = {}>(
 
     if (condition === undefined) {
       throw new Error(
-        `${where} has the key ${JSON.stringify(query)}, which ${name}.media did not make. Make every key with ${name}.media, or with helpers made from it by createMQHelpers.`,
+        `${where} has the key ${JSON.stringify(query)}, which ${name}.media did not make. Make keys with ${name}.media or createMQHelpers.`,
       );
     }
 
@@ -166,7 +166,7 @@ export function createMQStyleSheet<const Themes extends MQThemes = {}>(
 
     if (!ALLOWED.has(property)) {
       throw new Error(
-        `${where} cannot take a conditional value. Only the properties in MQ_PROPERTIES can, because only they reach CSS unchanged.`,
+        `${where} cannot take a conditional value. Only the properties in MQ_PROPERTIES can.`,
       );
     }
 
